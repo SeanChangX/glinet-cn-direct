@@ -146,6 +146,68 @@ class Policy:
         return sec[key]
 
 
+#: A rebaseline must be short-lived: it is a one-off acknowledgement, not a way
+#: to switch the change gates off.
+MAX_REBASELINE_DAYS = 31
+
+
+@dataclass(frozen=True)
+class Rebaseline:
+    """A reviewed, time-boxed acceptance of one large IPv4 *shrink*.
+
+    Lives in policy.toml as [ipv4.rebaseline]. While active, the IPv4 change
+    gates still reject growth, still bound additions, and every absolute gate
+    (canaries, reserved ranges, set size, prefix limits) still runs. Removal is
+    the only thing relaxed: a network leaving the list sends its traffic back
+    into the VPN tunnel, which is this project's safe direction.
+    """
+
+    until: date
+    reason: str
+    max_added_percent: float
+
+    def is_active(self, today: date) -> bool:
+        return today <= self.until
+
+
+def parse_rebaseline(policy: "Policy", *, today: date) -> Rebaseline | None:
+    """Return the [ipv4.rebaseline] entry, or None when there is none.
+
+    Raises ConfigError when the entry is malformed or reaches too far ahead.
+    An expired entry is returned as-is; callers check `is_active`.
+    """
+    raw = policy.section("ipv4").get("rebaseline")
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ConfigError("policy.toml: [ipv4.rebaseline] must be a table")
+    until_raw = raw.get("until")
+    if isinstance(until_raw, date):
+        until = until_raw
+    else:
+        try:
+            until = date.fromisoformat(str(until_raw))
+        except ValueError as exc:
+            raise ConfigError(
+                f"policy.toml: ipv4.rebaseline.until must be a YYYY-MM-DD date, got {until_raw!r}"
+            ) from exc
+    reason = str(raw.get("reason", "")).strip()
+    if not reason:
+        raise ConfigError("policy.toml: ipv4.rebaseline.reason must explain the rebaseline")
+    try:
+        max_added = float(raw.get("max_added_percent", 1.0))
+    except (TypeError, ValueError) as exc:
+        raise ConfigError("policy.toml: ipv4.rebaseline.max_added_percent must be a number") from exc
+    if not 0.0 <= max_added <= 5.0:
+        raise ConfigError("policy.toml: ipv4.rebaseline.max_added_percent must be within [0, 5]")
+    if (until - today).days > MAX_REBASELINE_DAYS:
+        raise ConfigError(
+            f"policy.toml: ipv4.rebaseline.until {until} is more than "
+            f"{MAX_REBASELINE_DAYS} days ahead; a rebaseline must be short-lived"
+        )
+    return Rebaseline(until=until, reason=reason, max_added_percent=max_added)
+
+
 @dataclass(frozen=True)
 class Config:
     """Everything the build needs from disk, validated once at load time."""
@@ -158,6 +220,7 @@ class Config:
     foreign_canaries: tuple[Canary, ...]
     cn_canaries: tuple[Canary, ...]
     warnings: tuple[str, ...] = field(default=())
+    ipv4_rebaseline: Rebaseline | None = None
 
     @property
     def generator_version(self) -> str:
@@ -228,6 +291,12 @@ def load_config(config_dir: Path | str | None = None) -> Config:
         )
 
     today = date.today()
+    rebaseline = parse_rebaseline(policy, today=today)
+    if rebaseline is not None and not rebaseline.is_active(today):
+        warnings.append(
+            f"policy.toml [ipv4.rebaseline] expired on {rebaseline.until} and is "
+            "ignored; remove it"
+        )
     for canary in foreign + cn:
         if canary.is_stale(today):
             warnings.append(
@@ -244,4 +313,5 @@ def load_config(config_dir: Path | str | None = None) -> Config:
         foreign_canaries=foreign,
         cn_canaries=cn,
         warnings=tuple(warnings),
+        ipv4_rebaseline=rebaseline,
     )

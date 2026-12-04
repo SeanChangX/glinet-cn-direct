@@ -132,3 +132,53 @@ class TestCrossValidation:
         )
         config = load_config(directory)
         assert any("review date" in w for w in config.warnings)
+
+
+class TestRebaseline:
+    @staticmethod
+    def policy(table: str):
+        import tomllib
+
+        from glinet_rules.config import Policy
+
+        return Policy(tomllib.loads("[ipv4]\n" + table))
+
+    def test_absent_means_none(self):
+        from datetime import date
+
+        from glinet_rules.config import parse_rebaseline
+
+        assert parse_rebaseline(self.policy(""), today=date(2026, 12, 4)) is None
+
+    def test_parses_a_valid_entry(self):
+        from datetime import date
+
+        from glinet_rules.config import parse_rebaseline
+
+        rb = parse_rebaseline(
+            self.policy('[ipv4.rebaseline]\nuntil = "2026-12-18"\nreason = "x"\n'),
+            today=date(2026, 12, 4),
+        )
+        assert rb.until == date(2026, 12, 18)
+        assert rb.max_added_percent == 1.0
+        assert rb.is_active(date(2026, 12, 18))
+        assert not rb.is_active(date(2026, 12, 19))
+
+    @pytest.mark.parametrize(
+        "table",
+        [
+            'until = "2027-03-01"\nreason = "too far ahead"\n',
+            'until = "2026-12-18"\n',
+            'until = "soon"\nreason = "x"\n',
+            'until = "2026-12-18"\nreason = "x"\nmax_added_percent = 50\n',
+        ],
+    )
+    def test_rejects_invalid_entries(self, table):
+        from datetime import date
+
+        from glinet_rules.config import parse_rebaseline
+
+        with pytest.raises(ConfigError):
+            parse_rebaseline(
+                self.policy("[ipv4.rebaseline]\n" + table), today=date(2026, 12, 4)
+            )

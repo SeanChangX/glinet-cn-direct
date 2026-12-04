@@ -138,3 +138,56 @@ class TestReadingPreviousArtifacts:
     def test_domain_reader_ignores_ip_lines(self, tmp_path):
         write_artifact(tmp_path / "cn-direct.txt", ["baidu.com", "1.2.3.0/24", "qq.com"])
         assert read_domain_file(tmp_path / "cn-direct.txt") == ["baidu.com", "qq.com"]
+
+
+class TestIPv4Rebaseline:
+    """A reviewed rebaseline relaxes shrinking only; everything else still holds."""
+
+    @staticmethod
+    def rebaseline(max_added_percent: float = 0.1):
+        from datetime import date
+
+        from glinet_rules.config import Rebaseline
+
+        return Rebaseline(
+            until=date(2026, 12, 18), reason="test", max_added_percent=max_added_percent
+        )
+
+    def test_accepts_a_large_shrink(self, fixture_config):
+        previous = nets(*[f"{n}.0.0.0/24" for n in range(1, 31)])
+        current = nets(*[f"{n}.0.0.0/24" for n in range(1, 21)])
+        with pytest.raises(SecurityGateError):
+            check_ipv4_change(previous, current, policy=fixture_config.policy)
+        diff, coverage = check_ipv4_change(
+            previous, current, policy=fixture_config.policy, rebaseline=self.rebaseline()
+        )
+        assert len(diff.removed) == 10
+        assert coverage.address_change_percent == pytest.approx(-100 / 3)
+
+    def test_still_rejects_growth(self, fixture_config):
+        previous = nets(*[f"{n}.0.0.0/24" for n in range(1, 21)])
+        current = nets(*[f"{n}.0.0.0/24" for n in range(1, 31)])
+        with pytest.raises(SecurityGateError) as exc:
+            check_ipv4_change(
+                previous, current, policy=fixture_config.policy, rebaseline=self.rebaseline()
+            )
+        assert exc.value.gate == "ipv4:rule-count-change"
+
+    def test_still_rejects_coverage_growth(self, fixture_config):
+        previous = nets(*[f"{n}.0.0.0/24" for n in range(1, 21)])
+        current = nets(*[f"{n}.0.0.0/16" for n in range(1, 21)])
+        with pytest.raises(SecurityGateError) as exc:
+            check_ipv4_change(
+                previous, current, policy=fixture_config.policy, rebaseline=self.rebaseline()
+            )
+        assert exc.value.gate == "ipv4:coverage-change"
+
+    def test_rejects_a_swap_hidden_in_a_shrink(self, fixture_config):
+        # Drop half the list, slip one new network in: net shrink, but not clean.
+        previous = nets(*[f"{n}.0.0.0/24" for n in range(1, 21)])
+        current = nets(*[f"{n}.0.0.0/24" for n in range(1, 11)], "99.0.0.0/24")
+        with pytest.raises(SecurityGateError) as exc:
+            check_ipv4_change(
+                previous, current, policy=fixture_config.policy, rebaseline=self.rebaseline()
+            )
+        assert exc.value.gate == "ipv4:rebaseline-additions"

@@ -36,6 +36,23 @@ profile written against `geoip:cn` actually resolves to.
 Consuming it directly therefore minimizes transformations rather than
 introducing a new opinion about what "China" means.
 
+**BGP-only, by design.** `china.txt` lists the prefixes that trusted domestic
+networks actually announce in BGP. Since 2026-12-01
+([`74030c3`](https://github.com/gaoyifan/china-operator-ip/commit/74030c39ae554571790a62302d8e706cb2843d55),
+upstream issue #67) it no longer includes address space that is merely
+registered to Chinese organizations at an RIR but announced by nobody. That
+space now lives in upstream's separate `china-rir.txt`, which this project
+deliberately does **not** consume:
+
+- it matches `geoip:cn` and chnroutes2, which are both BGP-based;
+- unannounced space carries no traffic, so listing it gains nothing;
+- a smaller list keeps more traffic in the tunnel, which is the safe failure
+  direction here. If such space is ever announced from China, the BGP list picks
+  it up on the next daily build.
+
+The switch shrank `cn-ipv4.txt` from 6226 to about 4140 networks. It was
+published through a reviewed, time-boxed rebaseline (see SECURITY.md).
+
 Verify the claim yourself:
 
 ```bash
