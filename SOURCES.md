@@ -21,7 +21,7 @@ License texts are reproduced in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 | **Purpose** | Mainland China IPv4 CIDR ranges |
 | **URL** | <https://github.com/gaoyifan/china-operator-ip> |
 | **License** | MIT |
-| **File consumed** | `ip-lists/china.txt` (branch `ip-lists`) |
+| **File consumed** | `ip-lists/china-rir.txt` (branch `ip-lists`) |
 | **Produces** | `cn-ipv4.txt`, the IPv4 half of `cn-direct.txt` |
 | **Pinning** | branch resolved to a commit SHA, then downloaded from a SHA-pinned raw URL |
 
@@ -35,6 +35,29 @@ profile written against `geoip:cn` actually resolves to.
 
 Consuming it directly therefore minimizes transformations rather than
 introducing a new opinion about what "China" means.
+
+**Why `china-rir.txt` rather than `china.txt`.** On 2026-12-01 upstream split
+its China list in two
+([`74030c3`](https://github.com/gaoyifan/china-operator-ip/commit/74030c39ae554571790a62302d8e706cb2843d55),
+upstream issue #67):
+
+- `china.txt` is now **BGP-only**: prefixes classified from trusted domestic
+  BGP routes.
+- `china-rir.txt` is that same BGP set **plus** address space that RIRs record
+  as registered to Chinese organizations but that no RIB announces. This is
+  exactly what `china.txt` contained before the split.
+
+This project consumes `china-rir.txt`, so its output stays continuous with every
+release published before the split (about +0.7% networks and -0.04% address
+coverage at the switch, against -33% networks and -17% coverage for
+`china.txt`). The extra addresses are unannounced, so they carry essentially no
+real traffic. Sending them direct or through the tunnel makes no practical
+difference.
+
+As a result, `cn-ipv4.txt` is now a slight **superset** of current `geoip:cn`,
+because `Loyalsoldier/geoip` still consumes `china.txt`. Switching back is
+a one-line change in `config/expected-sources.json`. Because it would trip the
+rule-count gate, that switch must be a deliberate, reviewed rebaseline.
 
 Verify the claim yourself:
 
@@ -164,7 +187,8 @@ geosite:cn -> direct            cn-domains.txt  (approximation, see below)
 final      -> proxy             GL.iNet: anything unmatched stays in the tunnel
 ```
 
-`cn-ipv4.txt` is a close match: it is the same data `geoip:cn` is built from.
+`cn-ipv4.txt` is a close match: it is `geoip:cn`'s source data plus CN-registered
+space that is not announced in BGP (see "Why `china-rir.txt`" above).
 
 `cn-domains.txt` is an **approximation** of `geosite:cn`. The differences are:
 

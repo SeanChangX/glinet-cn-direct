@@ -13,10 +13,10 @@
       "owner": "gaoyifan",
       "repo": "china-operator-ip",
       "ref": "ip-lists",
-      "path": "china.txt",
+      "path": "china-rir.txt",
       "license": "MIT",
       "max_bytes_key": "ipv4_max_bytes",
-      "description": "Mainland China IPv4 CIDR set. This is the exact file Loyalsoldier/geoip adds as the 'cn' IPv4 category, so it is what geoip:cn resolves to."
+      "description": "Mainland China IPv4 CIDR set: trusted domestic BGP classification plus CN-registered RIR space with no BGP announcement. Since upstream's 2026-12-01 split, china.txt (what geoip:cn uses) is BGP-only; china-rir.txt carries the same data that china.txt held before the split."
     },
     "ipv6_experimental": {
       "role": "experimental",
@@ -24,10 +24,10 @@
       "owner": "gaoyifan",
       "repo": "china-operator-ip",
       "ref": "ip-lists",
-      "path": "china6.txt",
+      "path": "china-rir6.txt",
       "license": "MIT",
       "max_bytes_key": "ipv4_max_bytes",
-      "description": "Mainland China IPv6 CIDR set. EXPERIMENTAL: never part of the default GL.iNet subscription."
+      "description": "Mainland China IPv6 CIDR set (BGP plus RIR fallback, matching the IPv4 source). EXPERIMENTAL: never part of the default GL.iNet subscription."
     },
     "domains_primary": {
       "role": "primary",
