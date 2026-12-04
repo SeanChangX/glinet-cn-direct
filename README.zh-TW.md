@@ -73,7 +73,7 @@ IPv6 不在正式清單之內。實驗性的 `experimental/cn-ipv6.txt` 發布�
 
 GitHub Actions 排程每天重新建置清單，內容有變動時才發布新的 release。
 
-- **來源：** IPv4 來自 [`gaoyifan/china-operator-ip`](https://github.com/gaoyifan/china-operator-ip)，即 V2Ray 生態系中 `geoip:cn` 的上游（使用其 BGP + RIR 登記兜底清單 `china-rir.txt`）。網域來自 [`felixonmars/dnsmasq-china-list`](https://github.com/felixonmars/dnsmasq-china-list)。每次建置都會把兩者釘選到特定 commit SHA。詳見 [SOURCES.md](SOURCES.md)。
+- **來源：** IPv4 來自 [`gaoyifan/china-operator-ip`](https://github.com/gaoyifan/china-operator-ip)，與 V2Ray 生態系中 `geoip:cn` 使用的是同一份資料。網域來自 [`felixonmars/dnsmasq-china-list`](https://github.com/felixonmars/dnsmasq-china-list)。每次建置都會把兩者釘選到特定 commit SHA。詳見 [SOURCES.md](SOURCES.md)。
 - **驗證：** 每一行都必須是合法的網域、IPv4 位址或 IPv4 CIDR。
 - **安全檢查：** 只要出現過寬的前綴或保留網段、命中受保護的國外網域、把已知位址判錯、與獨立的第二來源不一致，或相對上一版變動過大，該次建置就會被拒絕。
 - **失敗即不發布（fail closed）：** 任何一項檢查失敗都不會發布，上一版維持不變。

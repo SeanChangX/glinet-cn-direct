@@ -34,6 +34,21 @@ max_rule_count_change_percent = 15.0
 max_coverage_change_percent = 10.0
 max_removed_percent = 10.0
 
+# One-off, time-boxed acceptance of a large but legitimate SHRINK of the IPv4
+# set. While `until` has not passed, the count/coverage/removal limits above stop
+# applying to removals only: growth is still held to the normal limits, new
+# address space is capped by max_added_percent, and every absolute gate above
+# plus the canaries still run. `until` may be at most 31 days ahead. Once a
+# release has published, the new set is the baseline: delete this table.
+# See SECURITY.md "Rebaselining after a legitimate upstream change".
+[ipv4.rebaseline]
+until = "2026-12-18"
+reason = """gaoyifan/china-operator-ip 74030c3 (upstream issue #67, 2026-12-01) \
+restored china.txt to BGP-only and moved the unannounced RIR-registered CN \
+space into a separate china-rir.txt. china.txt went from 6226 to ~4140 networks \
+(-17% coverage); 99.99% of the remaining space was already in the last release."""
+max_added_percent = 0.1
+
 [domains]
 min_domains = 1000
 max_domains = 500000

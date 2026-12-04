@@ -149,6 +149,30 @@ gh attestation verify cn-ipv4.txt --repo SeanChangX/glinet-cn-direct
 Attestation is optional hardening. The basic subscription flow does not depend
 on it.
 
+## Rebaselining after a legitimate upstream change
+
+Sometimes an upstream changes what a list *means*, and the change gates
+correctly stop the build. That happened on 2026-12-01, when
+`gaoyifan/china-operator-ip` restored `china.txt` to a BGP-only list
+(upstream issue #67). The unannounced, RIR-registered CN space moved to a
+separate `china-rir.txt`, and the IPv4 set shrank by a third.
+
+Do not raise the thresholds for this. Add a time-boxed `[ipv4.rebaseline]`
+table to `config/policy.toml` in a reviewed pull request:
+
+- it relaxes **shrinking only**: growth keeps the normal limits, and new address
+  space is capped by `max_added_percent`, so it cannot hide a swap;
+- every absolute gate (canaries, reserved ranges, prefix limits, set size,
+  coverage ceiling) still runs;
+- `until` may be at most 31 days ahead, and the table is ignored with a warning
+  once it passes;
+- the build summary and warnings say that a rebaseline was in effect.
+
+Shrinking is the safe direction in this project: a network that leaves the
+list sends its traffic back into the VPN tunnel. After the first release built
+under the rebaseline publishes, that release is the new baseline. Delete the
+table in a follow-up commit.
+
 ## Changing a safety threshold
 
 Thresholds live in `config/policy.toml`. Loosening one is a security change, so

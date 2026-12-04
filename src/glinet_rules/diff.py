@@ -13,7 +13,7 @@ import ipaddress
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .config import Policy
+from .config import Policy, Rebaseline
 from .errors import SecurityGateError
 from .ipv4 import IPv4Network, coverage_addresses, normalize_network
 
@@ -169,14 +169,26 @@ def check_ipv4_change(
     current: list[IPv4Network],
     *,
     policy: Policy,
+    rebaseline: Rebaseline | None = None,
 ) -> tuple[SetDiff, CoverageComparison]:
-    """Compare against the last published IPv4 list and enforce the thresholds."""
+    """Compare against the last published IPv4 list and enforce the thresholds.
+
+    `rebaseline` must already be known to be active. It relaxes only the
+    shrinking side; see `_check_ipv4_rebaseline`.
+    """
     set_diff = diff_sets([str(n) for n in previous], [str(n) for n in current])
     coverage = compare_coverage(previous, current, left_name="previous", right_name="current")
 
     max_count = float(policy.value("ipv4", "max_rule_count_change_percent"))
     max_coverage = float(policy.value("ipv4", "max_coverage_change_percent"))
     max_removed = float(policy.value("ipv4", "max_removed_percent"))
+
+    if rebaseline is not None:
+        _check_ipv4_rebaseline(
+            set_diff, coverage, rebaseline,
+            max_count=max_count, max_coverage=max_coverage,
+        )
+        return set_diff, coverage
 
     if abs(set_diff.count_change_percent) > max_count:
         raise SecurityGateError(
@@ -198,6 +210,43 @@ def check_ipv4_change(
             f"({set_diff.removed_percent:.2f}%), limit is {max_removed}%",
         )
     return set_diff, coverage
+
+
+def _check_ipv4_rebaseline(
+    set_diff: SetDiff,
+    coverage: CoverageComparison,
+    rebaseline: Rebaseline,
+    *,
+    max_count: float,
+    max_coverage: float,
+) -> None:
+    """Gates that still hold while a reviewed rebaseline is active.
+
+    Shrinking without limit is allowed; growing is held to the normal limits,
+    and the share of genuinely new address space is capped so a rebaseline
+    cannot hide a swap (drop a lot, slip foreign space in).
+    """
+    if set_diff.count_change_percent > max_count:
+        raise SecurityGateError(
+            "ipv4:rule-count-change",
+            f"network count grew {set_diff.count_change_percent:+.2f}% "
+            f"({set_diff.old_count} -> {set_diff.new_count}); a rebaseline only "
+            f"permits shrinking, growth limit is +{max_count}%",
+        )
+    if coverage.address_change_percent > max_coverage:
+        raise SecurityGateError(
+            "ipv4:coverage-change",
+            f"address coverage grew {coverage.address_change_percent:+.2f}%; a "
+            f"rebaseline only permits shrinking, growth limit is +{max_coverage}%",
+        )
+    added = coverage.right_addresses - coverage.shared_addresses
+    added_percent = added / coverage.left_addresses * 100.0 if coverage.left_addresses else 0.0
+    if added_percent > rebaseline.max_added_percent:
+        raise SecurityGateError(
+            "ipv4:rebaseline-additions",
+            f"{added:,} new addresses ({added_percent:.3f}% of the previous "
+            f"coverage) during a rebaseline, limit is {rebaseline.max_added_percent}%",
+        )
 
 
 def check_domain_change(

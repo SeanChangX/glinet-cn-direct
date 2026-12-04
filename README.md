@@ -97,8 +97,7 @@ release only when the content changes.
 
 - **Sources:** IPv4 comes from
   [`gaoyifan/china-operator-ip`](https://github.com/gaoyifan/china-operator-ip),
-  the upstream behind `geoip:cn` in the V2Ray ecosystem (its BGP + RIR-registration
-  list, `china-rir.txt`). Domains come from
+  the same data behind `geoip:cn` in the V2Ray ecosystem. Domains come from
   [`felixonmars/dnsmasq-china-list`](https://github.com/felixonmars/dnsmasq-china-list).
   Every build pins both to a commit SHA. See [SOURCES.md](SOURCES.md).
 - **Validation:** every line must be a valid domain, IPv4 address or IPv4 CIDR.

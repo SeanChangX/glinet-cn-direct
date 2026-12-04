@@ -271,8 +271,16 @@ def run_build(
         previous_ipv4 = read_ipv4_file(previous_dir / "cn-ipv4.txt")
         previous_domains = read_domain_file(previous_dir / "cn-domains.txt")
         if previous_ipv4:
+            rebaseline = config.ipv4_rebaseline
+            if rebaseline is not None and not rebaseline.is_active(generated_on or date.today()):
+                rebaseline = None
+            if rebaseline is not None:
+                warnings.append(
+                    f"IPv4 rebaseline active until {rebaseline.until}: shrink limits "
+                    f"relaxed ({rebaseline.reason})"
+                )
             ipv4_diff, coverage = check_ipv4_change(
-                previous_ipv4, ipv4.networks, policy=config.policy
+                previous_ipv4, ipv4.networks, policy=config.policy, rebaseline=rebaseline
             )
             coverage_report = coverage.as_metadata()
         else:

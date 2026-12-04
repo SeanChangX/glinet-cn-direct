@@ -13,7 +13,7 @@ For why each source was selected and exactly which file is consumed, see
 
 ## gaoyifan/china-operator-ip
 
-Consumed file: `ip-lists/china-rir.txt` (and `ip-lists/china-rir6.txt` for the
+Consumed file: `ip-lists/china.txt` (and `ip-lists/china6.txt` for the
 experimental IPv6 artifact).
 Used to produce: `cn-ipv4.txt`, the IPv4 portion of `cn-direct.txt`, and
 `experimental/cn-ipv6.txt`.
