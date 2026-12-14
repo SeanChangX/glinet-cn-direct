@@ -1,7 +1,7 @@
 {
   "counts": {
-    "combined": 111990,
-    "domains": 107851,
+    "combined": 111952,
+    "domains": 107813,
     "experimental_ipv6_networks": 1291,
     "ipv4_networks": 4139
   },
@@ -14,13 +14,13 @@
       "xn--fiqs8s",
       "xn--io0a7i"
     ],
-    "domains": 107851,
+    "domains": 107813,
     "parse": {
       "duplicates_removed": 0,
-      "entries_read": 107870,
+      "entries_read": 107832,
       "entries_rejected": 0,
-      "entries_valid": 107870,
-      "lines_read": 107876,
+      "entries_valid": 107832,
+      "lines_read": 107838,
       "redundant_subdomains_removed": 19,
       "rejected_percent": 0.0,
       "rejected_samples": [],
@@ -31,17 +31,17 @@
     "checksums.txt": {
       "bytes": 239,
       "lines": 3,
-      "sha256": "07b868a87726bc261b53b4348a779d1ff5504476dda23eb4145fbbc169709463"
+      "sha256": "a589d834c4ed4af213519557420d8b53bec970b5524fcff61f3a43f4a259c326"
     },
     "cn-direct.txt": {
-      "bytes": 1423152,
-      "lines": 111990,
-      "sha256": "aa4ec20541b334f322aefcf1271cad551069c3da134beed50dfc67f3c6ccd855"
+      "bytes": 1422653,
+      "lines": 111952,
+      "sha256": "fb020705b336852e6f8fd5e1c644a8153c463ee00c6a6285fb4c6c5b8092cc97"
     },
     "cn-domains.txt": {
-      "bytes": 1358754,
-      "lines": 107851,
-      "sha256": "61c14276691dde60bb148b1ac50c52811c7bce630090681f16178880fd333adf"
+      "bytes": 1358255,
+      "lines": 107813,
+      "sha256": "3bf57bd20c3c9e920a6f83b5f9b4022aa00e76b3707aac436f18a8c2bd090214"
     },
     "cn-ipv4.txt": {
       "bytes": 64398,
@@ -49,8 +49,8 @@
       "sha256": "6fa110c881c74c011a92fb997abf1584656d333e77f9d82b70c0aa3104ab55ab"
     }
   },
-  "generated_at": "2026-12-13T09:44:01Z",
-  "generated_on": "2026-12-13",
+  "generated_at": "2026-12-14T10:07:03Z",
+  "generated_on": "2026-12-14",
   "generator": "glinet-cn-direct",
   "generator_version": "1.0.0",
   "ipv4": {
@@ -70,7 +70,7 @@
   },
   "sources": [
     {
-      "downloaded_at": "2026-12-13T09:43:57Z",
+      "downloaded_at": "2026-12-14T10:06:59Z",
       "key": "ipv4_primary",
       "license": "MIT",
       "name": "gaoyifan/china-operator-ip",
@@ -83,62 +83,62 @@
         "rejected_samples": []
       },
       "path": "china.txt",
-      "revision": "37cb5af80d33d9b354d317a3c8c2d4bcfd794533",
+      "revision": "de6811b5b105f8f6eb2f995e15b0c5b7dc1e58f5",
       "revision_kind": "commit",
       "role": "primary",
       "size_bytes": 64398,
       "source_sha256": "6fa110c881c74c011a92fb997abf1584656d333e77f9d82b70c0aa3104ab55ab",
-      "url": "https://raw.githubusercontent.com/gaoyifan/china-operator-ip/37cb5af80d33d9b354d317a3c8c2d4bcfd794533/china.txt"
+      "url": "https://raw.githubusercontent.com/gaoyifan/china-operator-ip/de6811b5b105f8f6eb2f995e15b0c5b7dc1e58f5/china.txt"
     },
     {
-      "downloaded_at": "2026-12-13T09:43:58Z",
+      "downloaded_at": "2026-12-14T10:06:59Z",
       "key": "domains_primary",
       "license": "WTFPL",
       "name": "felixonmars/dnsmasq-china-list",
       "parse": {
         "duplicates_removed": 0,
-        "entries_read": 107870,
+        "entries_read": 107832,
         "entries_rejected": 0,
-        "entries_valid": 107870,
-        "lines_read": 107876,
+        "entries_valid": 107832,
+        "lines_read": 107838,
         "redundant_subdomains_removed": 19,
         "rejected_percent": 0.0,
         "rejected_samples": [],
         "unsupported": {}
       },
       "path": "accelerated-domains.china.conf",
-      "revision": "a1d0af0dba014c461a8f545418951e4e6e0e7bd7",
+      "revision": "b44ef0e836079f8064f0ba2e2e23839659795c8a",
       "revision_kind": "commit",
       "role": "primary",
-      "size_bytes": 3948597,
-      "source_sha256": "f84cccfec532bd5918be80e0dcab33a6559f73347b87e5ce09a42e403303f4f0",
-      "url": "https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/a1d0af0dba014c461a8f545418951e4e6e0e7bd7/accelerated-domains.china.conf"
+      "size_bytes": 3947186,
+      "source_sha256": "446b9989e451ed1ca9c3d5d78cb8bc7081aa594cd8c255ec4c53c066bbd50582",
+      "url": "https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/b44ef0e836079f8064f0ba2e2e23839659795c8a/accelerated-domains.china.conf"
     },
     {
-      "downloaded_at": "2026-12-13T09:43:58Z",
+      "downloaded_at": "2026-12-14T10:07:00Z",
       "key": "domains_secondary",
       "license": "GPL-3.0",
       "name": "Loyalsoldier/v2ray-rules-dat",
       "path": "china-list.txt",
-      "revision": "202612122204",
+      "revision": "202612132204",
       "revision_kind": "release_tag",
       "role": "comparator",
-      "size_bytes": 1359055,
-      "source_sha256": "00778daacdec49aff53b96a996045c2a131eb6d9866ccae4f196065724e742db",
-      "url": "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/download/202612122204/china-list.txt"
+      "size_bytes": 1358556,
+      "source_sha256": "8c5dd25b7aeb90882dbc24fc168d5f713e87741a84a32e7da678ecdaf5bffe40",
+      "url": "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/download/202612132204/china-list.txt"
     },
     {
-      "downloaded_at": "2026-12-13T09:43:59Z",
+      "downloaded_at": "2026-12-14T10:07:00Z",
       "key": "ipv6_experimental",
       "license": "MIT",
       "name": "gaoyifan/china-operator-ip",
       "path": "china6.txt",
-      "revision": "37cb5af80d33d9b354d317a3c8c2d4bcfd794533",
+      "revision": "de6811b5b105f8f6eb2f995e15b0c5b7dc1e58f5",
       "revision_kind": "commit",
       "role": "experimental",
       "size_bytes": 22840,
       "source_sha256": "1438833567d8ce4958bd3e53113f227692b76df61d2e08f2c120ce96840becd8",
-      "url": "https://raw.githubusercontent.com/gaoyifan/china-operator-ip/37cb5af80d33d9b354d317a3c8c2d4bcfd794533/china6.txt"
+      "url": "https://raw.githubusercontent.com/gaoyifan/china-operator-ip/de6811b5b105f8f6eb2f995e15b0c5b7dc1e58f5/china6.txt"
     }
   ],
   "warnings": []
